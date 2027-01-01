@@ -14,38 +14,32 @@ START_TIME=$(date +%s)
 
 upload_telegram() {
   local exit_code=$?
-  local end_time duration minutes seconds zip caption response msg_id
+  local Devices="chime"
+  local end_time duration minutes seconds zip caption
 
   if [[ $exit_code -ne 0 ]]; then
-    echo -e "\n[!] Build gagal (exit $exit_code). Skip notifikasi Telegram."
-    return 0
+    status="FAILED (exit $exit_code)"
   fi
 
   end_time=$(date +%s)
   duration=$((end_time - START_TIME))
   minutes=$((duration / 60))
   seconds=$((duration % 60))
-
-  caption=$(printf 'Devices=chime | SUCCESS ✅\nBuild Time: %sm %ss\ntag=@Cos_Takane' "$minutes" "$seconds")
+  caption=$(printf 'Devices=chime %s\nBuild Time: %sm %ss' "$status" "$minutes" "$seconds")
 
   zip=$(ls -t out/ExtremeChime-Kern*.zip 2>/dev/null | head -n 1 || true)
 
   if [[ -n "$zip" && -f "$zip" ]]; then
-    response=$(curl --fail --silent --show-error --max-time 300 \
-      -X POST "https://telegram.org{BOT_TOKEN}/sendDocument" \
+    curl --fail --silent --show-error --max-time 300 \
+      -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
       -F chat_id="${CHAT_ID}" \
       -F document=@"$zip" \
-      -F caption="$caption" || true)
-
-    msg_id=$(echo "$response" | grep -oE '"message_id":[0-9]+' | head -n 1 | cut -d':' -f2)
-
-    if [[ -n "$msg_id" ]]; then
-      curl --fail --silent --show-error --max-time 30 \
-        -X POST "https://telegram.org{BOT_TOKEN}/pinChatMessage" \
-        -d chat_id="${CHAT_ID}" \
-        -d message_id="${msg_id}" \
-        -d disable_notification=true >/dev/null || true
-    fi
+      -F caption="$caption" || true
+  else
+    curl --fail --silent --show-error --max-time 60 \
+      -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+      -d chat_id="${CHAT_ID}" \
+      -d text="$caption"$'\n'"(ZIP tidak ditemukan)" || true
   fi
 }
 
