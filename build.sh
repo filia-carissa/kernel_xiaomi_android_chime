@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+clear
+
 if [[ -f .env ]]; then
   set -a
   source .env
@@ -18,7 +20,8 @@ upload_telegram() {
   local end_time duration minutes seconds zip caption
 
   if [[ $exit_code -ne 0 ]]; then
-    status="FAILED (exit $exit_code)"
+    echo "Build failed (exit $exit_code). Skipping Telegram upload."
+    return 0
   fi
 
   end_time=$(date +%s)
@@ -35,11 +38,6 @@ upload_telegram() {
       -F chat_id="${CHAT_ID}" \
       -F document=@"$zip" \
       -F caption="$caption" || true
-  else
-    curl --fail --silent --show-error --max-time 60 \
-      -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-      -d chat_id="${CHAT_ID}" \
-      -d text="$caption"$'\n'"(ZIP tidak ditemukan)" || true
   fi
 }
 
@@ -56,7 +54,7 @@ export USE_CCACHE=1
 export CCACHE_EXEC=$(which ccache)
 export CCACHE_DIR="$HOME/.ccache"
 
-ZIP_NAME="ExtremeChime-Kern-$(date +%Y-%m-%d-%H-%M).zip"
+ZIP_NAME="ExtremeChime-Kern-$(date +%Y-%m-%d_%H-%M).zip"
 AK3_DIR="$(pwd)/../AnyKernel3"
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
