@@ -40,6 +40,12 @@ config CFQ_GROUP_IOSCHED
 	---help---
 	  Enable group IO scheduling in CFQ.
 
+config MQ_IOSCHED_ADIOS
+	tristate "Adios I/O scheduler"
+	default y
+	---help---
+	  Adaptive Disk I/O Scheduler for flash storage.
+
 choice
 
 	prompt "Default I/O scheduler"
@@ -56,11 +62,15 @@ choice
 
 	config DEFAULT_NOOP
 		bool "No-op"
+		
+	config DEFAULT_ADIOS
+		bool "Adios" if MQ_IOSCHED_ADIOS=y
 
 endchoice
 
 config DEFAULT_IOSCHED
 	string
+	default "adios" if DEFAULT_ADIOS
 	default "deadline" if DEFAULT_DEADLINE
 	default "cfq" if DEFAULT_CFQ
 	default "noop" if DEFAULT_NOOP
