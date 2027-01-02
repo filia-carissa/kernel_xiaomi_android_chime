@@ -44,7 +44,7 @@ upload_telegram() {
 trap upload_telegram EXIT
 
 DEFCONFIG="vendor/chime_merged_defconfig"
-CLANG_DIR="$HOME/greenforce-clang"
+CLANG_DIR="$HOME/workflow/toolchains/greenforce-clang"
 export PATH="$CLANG_DIR/bin:$PATH"
 export KBUILD_BUILD_USER="ɴ֟፝͠emesis⦮ ⦯"
 export KBUILD_BUILD_HOST="RIVER STONES"
@@ -55,7 +55,7 @@ export CCACHE_EXEC=$(which ccache)
 export CCACHE_DIR="$HOME/.ccache"
 
 ZIP_NAME="ExtremeChime-Kern-$(date +%Y-%m-%d_%H-%M).zip"
-AK3_DIR="$(pwd)/../AnyKernel3"
+AK3_DIR="$HOME/workflow/anykernel/anykernel-chime"
 
 export KCFLAGS="-Wno-error -Wno-unused-variable -Wno-unused-function -Wno-pointer-sign -Wno-address-of-packed-member"
 
@@ -71,14 +71,14 @@ make O=out \
      LD=ld.lld \
      $DEFCONFIG
 
-#./scripts/config --file out/.config \
-#    -d LTO_NONE \
-#    -e LTO_CLANG \
-#    -e THINLTO \
-#    -e LTO_CLANG_THIN \
-#    -e RELR \
-#    -d SHADOW_CALL_STACK \
-#    -e BUILD_ARM64_APPENDED_DTB_IMAGE
+./scripts/config --file out/.config \
+    -d LTO_NONE \
+    -e LTO_CLANG \
+    -e THINLTO \
+    -e LTO_CLANG_THIN \
+    -e RELR \
+    -d SHADOW_CALL_STACK \
+    -e LLVM_POLLY
 
 make O=out \
      ARCH=arm64 \
@@ -95,7 +95,7 @@ COMPILER_CC="ccache clang"
 make -j$CORES O=out \
      ARCH=arm64 \
      SUBARCH=arm64 \
-     quiet=quiet_ \
+     V=1 \
      LLVM=1 \
      LLVM_IAS=1 \
      LD=ld.lld \
