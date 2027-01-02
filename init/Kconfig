@@ -1321,6 +1321,13 @@ config CC_OPTIMIZE_FOR_SIZE
 
 	  If unsure, say N.
 
+config LLVM_POLLY
+	bool "Enable LLVM Polly"
+	depends on CC_IS_CLANG
+	help
+	  Enable the LLVM Polly.
+	  Requires Clang with Polly support, e.g. Neutron Clang.
+
 endchoice
 
 config HAVE_LD_DEAD_CODE_DATA_ELIMINATION
